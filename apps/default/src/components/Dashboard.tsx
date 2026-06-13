@@ -6,6 +6,8 @@ import { useTradingStore } from '@/lib/tradingStore';
 import { generateOrderBook, OrderBook as OBType, generateTrade, TradeFeedItem } from '@/lib/marketEngine';
 import { usePriceAlertStore } from '@/lib/priceAlertStore';
 import { useWatchlistStore, seedWatchlist } from '@/lib/watchlistStore';
+import { useClickOutside } from '@/hooks/useClickOutside';
+import { getBasePrice, nextPrice } from '@/lib/priceSimulation';
 import { OrderBook }    from './trading/OrderBook';
 import { TradingChart } from './trading/TradingChart';
 import { TradePanel }   from './trading/TradePanel';
@@ -18,27 +20,6 @@ const TRADEABLE = COINS.filter(
   c => !['USDT', 'USDC', 'STETH', 'DAI'].includes(c.symbol),
 ).slice(0, 40);
 
-// ─── Simulated base prices ────────────────────────────────────────────────────
-const BASE_PRICES: Record<string, number> = {
-  bitcoin: 67_500, ethereum: 3_420, binancecoin: 580, solana: 172,
-  ripple: 0.62, dogecoin: 0.18, cardano: 0.48, tron: 0.125,
-  'avalanche-2': 38, polkadot: 8.4, chainlink: 18, litecoin: 84,
-  near: 7.2, 'matic-network': 0.98, uniswap: 11, cosmos: 9.5,
-  fantom: 0.72, 'the-graph': 0.27, sui: 1.85, pepe: 0.0000112,
-};
-
-function getBasePrice(id: string): number {
-  return BASE_PRICES[id] ?? 1.5 + Math.random() * 20;
-}
-
-// Simulated price walk (GBM-ish)
-function nextPrice(current: number): number {
-  const drift = 0.00005;
-  const vol   = 0.0008;
-  const shock = (Math.random() - 0.5) * 2;
-  return Math.max(current * (1 + drift + vol * shock), 0.000001);
-}
-
 // ─── Coin Selector Dropdown ───────────────────────────────────────────────────
 function CoinSelector({
   selected, onSelect,
@@ -46,14 +27,7 @@ function CoinSelector({
   const [open,  setOpen]  = useState(false);
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  useClickOutside(ref, () => setOpen(false));
 
   const filtered = TRADEABLE.filter(
     c => c.symbol.toLowerCase().includes(query.toLowerCase()) ||

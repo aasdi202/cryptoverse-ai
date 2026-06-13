@@ -3,6 +3,10 @@
  */
 
 import { MonitoredChain, WhaleTier, WHALE_TIER_META, CHAIN_META } from '../../lib/onChainTypes';
+import { fmtUsd, fmtAddr, fmtHash, timeAgo } from '../../lib/formatters';
+
+// Re-export shared formatters so existing consumers don't break
+export { fmtUsd, fmtAddr, fmtHash, timeAgo };
 
 // ── Chain display ─────────────────────────────────────────────────────────────
 
@@ -26,34 +30,7 @@ export const CHAIN_DISPLAY: Record<MonitoredChain, ChainDisplay> = {
 
 export const ALL_CHAINS: MonitoredChain[] = ['ethereum', 'bitcoin', 'bnb', 'solana', 'polygon'];
 
-// ── Formatters ────────────────────────────────────────────────────────────────
 
-export function fmtUsd(v: number): string {
-  if (v >= 1_000_000_000) return `$${(v / 1_000_000_000).toFixed(2)}B`;
-  if (v >= 1_000_000)     return `$${(v / 1_000_000).toFixed(2)}M`;
-  if (v >= 1_000)         return `$${(v / 1_000).toFixed(1)}K`;
-  return `$${v.toFixed(0)}`;
-}
-
-export function fmtAddr(addr: string): string {
-  if (!addr) return '—';
-  if (addr.startsWith('0x')) return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
-  if (addr.length > 12)     return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
-  return addr;
-}
-
-export function fmtHash(hash: string): string {
-  if (!hash) return '—';
-  return `${hash.slice(0, 10)}…${hash.slice(-6)}`;
-}
-
-export function timeAgo(iso: string): string {
-  const diff = (Date.now() - new Date(iso).getTime()) / 1_000;
-  if (diff < 60)   return `${Math.round(diff)}s ago`;
-  if (diff < 3600) return `${Math.round(diff / 60)}m ago`;
-  if (diff < 86400)return `${Math.round(diff / 3600)}h ago`;
-  return `${Math.round(diff / 86400)}d ago`;
-}
 
 // ── Whale display ─────────────────────────────────────────────────────────────
 

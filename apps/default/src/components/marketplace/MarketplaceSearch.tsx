@@ -6,7 +6,8 @@
  * - Saved searches (localStorage, persistent)
  * - Full filter panel: type, risk, price range, min rating, sort
  */
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, X, Clock, Bookmark, BookmarkCheck, SlidersHorizontal,
@@ -122,14 +123,7 @@ export function MarketplaceSearch({ filters, onChange }: Props) {
 
   const showDropdown = inputFocused && (suggestions.length > 0 || recent.length > 0);
 
-  // Close dropdown on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropRef.current && !dropRef.current.contains(e.target as Node)) setInputFocused(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
+  useClickOutside(dropRef, () => setInputFocused(false));
 
   // ── Search commit ─────────────────────────────────────────────────────────
 

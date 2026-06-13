@@ -6,6 +6,8 @@
  * persists across page reloads without requiring React state.
  *
  * Spec steps implemented:
+ *
+ * Uses shared formatters from lib/formatters.ts.
  *   buyNFT:
  *     1. Validate user balance ≥ cost in CP (1 CP = $1 USD virtual)
  *     2. Fetch current floor price and validate price ≥ 90% of floor
@@ -42,6 +44,7 @@ import {
 export { loadPortfolio, savePortfolio } from '../components/nft/nftUtils';
 import { NFT_CHAIN_META, type NFTCollection, type NFTChain } from './nftTypes';
 import { generateId } from './strategyUtils';
+import { fmtUsd } from './formatters';
 
 // ── §4.3 Result types ─────────────────────────────────────────────────────────
 
@@ -382,11 +385,7 @@ function strHash(s: string): number {
   return h >>> 0;
 }
 
-function fmtUsd(v: number): string {
-  if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(2)}M`;
-  if (v >= 1_000)     return `$${(v / 1_000).toFixed(1)}K`;
-  return `$${v.toFixed(0)}`;
-}
+
 
 // ── Singleton ─────────────────────────────────────────────────────────────────
 

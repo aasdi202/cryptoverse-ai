@@ -2,6 +2,10 @@
  * nftUtils.ts — Shared helpers for the NFT Analytics feature
  */
 import type { NFTChain, NFTMarketplace, CollectionCategory, RarityTier } from '../../lib/nftTypes';
+import { fmtUsd, fmtPct, fmtAddr, timeAgo } from '../../lib/formatters';
+
+// Re-export shared formatters so existing consumers don't break
+export { fmtUsd, fmtPct, fmtAddr, timeAgo };
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
@@ -10,31 +14,6 @@ export function fmtNative(value: number, decimals = 4): string {
   if (value >= 100)  return value.toFixed(1);
   if (value >= 1)    return value.toFixed(decimals > 2 ? 2 : decimals);
   return value.toFixed(decimals);
-}
-
-export function fmtUsd(value: number): string {
-  if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
-  if (value >= 1_000_000)     return `$${(value / 1_000_000).toFixed(2)}M`;
-  if (value >= 1_000)         return `$${(value / 1_000).toFixed(1)}K`;
-  return `$${value.toFixed(0)}`;
-}
-
-export function fmtPct(v: number, showSign = true): string {
-  const sign = showSign && v > 0 ? '+' : '';
-  return `${sign}${v.toFixed(2)}%`;
-}
-
-export function fmtAddr(addr: string): string {
-  if (!addr || addr.length < 10) return addr;
-  return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
-}
-
-export function timeAgo(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  if (ms < 60_000)      return `${Math.floor(ms / 1000)}s ago`;
-  if (ms < 3_600_000)   return `${Math.floor(ms / 60_000)}m ago`;
-  if (ms < 86_400_000)  return `${Math.floor(ms / 3_600_000)}h ago`;
-  return `${Math.floor(ms / 86_400_000)}d ago`;
 }
 
 // ── Chain display ─────────────────────────────────────────────────────────────

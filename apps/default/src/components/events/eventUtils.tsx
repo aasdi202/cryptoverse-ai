@@ -4,6 +4,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../lib/utils';
+import { fmtPct as sharedFmtPct, fmtNum as sharedFmtNum } from '../../lib/formatters';
 import {
   LiveEvent, EventStatus, EventDifficulty,
   EVENT_TYPE_META, DIFFICULTY_META,
@@ -36,12 +37,11 @@ export function fmtUsd(n: number): string {
 }
 
 export function fmtPct(n: number): string {
-  const v = parseFloat(n.toFixed(2));
-  return (v >= 0 ? '+' : '') + v + '%';
+  return sharedFmtPct(n);
 }
 
 export function fmtNum(n: number): string {
-  return new Intl.NumberFormat('en-US').format(n);
+  return sharedFmtNum(n);
 }
 
 // ── Status badge ──────────────────────────────────────────────────────────────

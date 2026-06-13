@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Trophy, Medal, ArrowUp, ArrowDown, Globe, Swords, Users, Crown, TrendingUp, Search, X, ShoppingBag, Star, Sparkles, RefreshCw } from 'lucide-react';
 import { useNavigate as useRRNavigate } from 'react-router-dom';
 import { useCopyTradingStore } from '@/lib/copyTradingStore';
@@ -11,24 +11,11 @@ import { useTradingStore } from '@/lib/tradingStore';
 import { useAppStore } from '@/lib/appStore';
 import { useAuthStore } from '@/lib/authStore';
 import { COUNTRIES, findCountryByName, type Country } from '@/lib/countries';
+import { useCountdown } from '@/hooks/useCountdown';
 
 // ─── Faction War end target — fixed future timestamp ─────────────────────────
 // Season 4 ends 2 days 14 h 22 m from first load; anchor to page-load time.
 const WAR_END_MS = Date.now() + (2 * 86_400 + 14 * 3_600 + 22 * 60) * 1_000;
-
-function useCountdown(endMs: number) {
-  const calc = () => Math.max(0, endMs - Date.now());
-  const [remaining, setRemaining] = useState(calc);
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(calc()), 1_000);
-    return () => clearInterval(id);
-  }, [endMs]);
-  const d  = Math.floor(remaining / 86_400_000);
-  const h  = Math.floor((remaining % 86_400_000) / 3_600_000);
-  const m  = Math.floor((remaining % 3_600_000)  / 60_000);
-  const s  = Math.floor((remaining % 60_000)      / 1_000);
-  return { d, h, m, s, done: remaining === 0 };
-}
 
 type Tab = 'traders' | 'nations' | 'creators';
 

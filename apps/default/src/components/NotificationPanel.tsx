@@ -1,4 +1,5 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { Bell, X, CheckCheck, Trash2, TrendingUp, TrendingDown, AlertTriangle, Trophy, Info, RefreshCw, DollarSign, PauseCircle, PlayCircle, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAppStore, AppNotification } from '@/lib/appStore';
@@ -51,14 +52,7 @@ export function NotificationPanel({ open, onClose }: Props) {
   const { notifications, markAllRead, clearNotifications } = useAppStore();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open, onClose]);
+  useClickOutside(panelRef, onClose, open);
 
   if (!open) return null;
 

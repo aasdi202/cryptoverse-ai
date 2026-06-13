@@ -26,6 +26,7 @@ import {
   TrendingDown as DrawdownIcon,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { fmtUsd, fmtPct } from '../../lib/formatters';
 import type { EnrichedBacktestOutput } from '../../lib/backtestRunner';
 import type { ExtendedBacktestMetrics } from '../../lib/backtestRunner';
 import type { BacktestConfig } from './BacktestConfigPanel';
@@ -116,16 +117,7 @@ function MetricCard({ label, value, sub, icon: Icon, color, positive }: MetricCa
 // FORMAT HELPERS
 // ─────────────────────────────────────────────────────────────────────────────
 
-function fmt$(n: number): string {
-  const abs = Math.abs(n);
-  if (abs >= 1_000_000) return `$${(abs / 1_000_000).toFixed(2)}M`;
-  if (abs >= 1_000)     return `$${(abs / 1_000).toFixed(1)}k`;
-  return `$${abs.toFixed(2)}`;
-}
-
-function fmtPct(n: number, sign = true): string {
-  return `${sign && n >= 0 ? '+' : ''}${n.toFixed(2)}%`;
-}
+const fmt$ = (n: number) => fmtUsd(n);
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EQUITY CURVE CHART

@@ -5,6 +5,7 @@
 
 import type { SentimentSnapshot, FearGreedZone, SentimentTrend } from '../../lib/sentimentTypes';
 import { FEAR_GREED_META } from '../../lib/sentimentTypes';
+import { timeAgo } from '../../lib/formatters';
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
@@ -52,13 +53,7 @@ export function trendColor(t: SentimentTrend | null): string {
   return '#a3a3a3';
 }
 
-export function timeAgoSentiment(isoStr: string): string {
-  const diff = Date.now() - new Date(isoStr).getTime();
-  if (diff < 60_000)      return 'just now';
-  if (diff < 3_600_000)   return `${Math.floor(diff / 60_000)}m ago`;
-  if (diff < 86_400_000)  return `${Math.floor(diff / 3_600_000)}h ago`;
-  return `${Math.floor(diff / 86_400_000)}d ago`;
-}
+export const timeAgoSentiment = timeAgo;
 
 // ── Chart data builders ────────────────────────────────────────────────────────
 

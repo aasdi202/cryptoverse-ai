@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { Globe, Check, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LANGUAGES, LangMeta } from '@/lib/i18n';
@@ -16,16 +17,11 @@ export function LanguageSelector({ compact = false }: LanguageSelectorProps) {
 
   const current = LANGUAGES.find(l => l.code === lang) ?? LANGUAGES[0];
 
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-        setQuery('');
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+  const handleClickOutside = useCallback(() => {
+    setOpen(false);
+    setQuery('');
   }, []);
+  useClickOutside(ref, handleClickOutside);
 
   const filtered = LANGUAGES.filter(
     l =>
