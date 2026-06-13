@@ -105,8 +105,8 @@ export async function sendPasswordChangedEmail(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, displayName }),
     });
-  } catch {
-    // Fire-and-forget — non-critical
+  } catch (err) {
+    console.warn('[OTP] Failed to send password-changed confirmation email:', err instanceof Error ? err.message : err);
   }
 }
 

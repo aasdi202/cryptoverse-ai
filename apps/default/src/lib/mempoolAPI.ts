@@ -134,7 +134,9 @@ async function apiFetch<T>(url: string): Promise<T | null> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json() as T;
   } catch (err) {
-    console.warn(`[MempoolAPI] ${(err as Error).message} — ${url}`);
+    const errMsg = err instanceof Error ? err.message : String(err);
+    const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+    console.warn(`[MempoolAPI] ${isTimeout ? 'Request timed out' : errMsg} — ${url}`);
     return null;
   }
 }

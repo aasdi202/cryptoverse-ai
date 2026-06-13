@@ -487,7 +487,16 @@ export const useBotStore = create<BotState>((set, get) => {
       // Spec 4.1: BotEngine.start() — create & start engine for this bot
       const engine = createEngine(updated);
       // Kick off the engine's first cycle (will schedule itself via setTimeout)
-      engine.start().catch(() => {});
+      engine.start().catch((err) => {
+        const msg = err instanceof Error ? err.message : 'Unknown engine error';
+        console.error(`[BotStore] Engine failed to start for bot ${botId}:`, err);
+        get()._haltBotOnError(botId, msg);
+        botNotify({
+          type:    'system',
+          title:   `⚠️ ${bot.name} Failed to Start`,
+          message: `Engine error: ${msg}`,
+        });
+      });
 
       botNotify({
         type:    'system',

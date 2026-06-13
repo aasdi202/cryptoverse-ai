@@ -85,7 +85,9 @@ function loadCacheFromStorage(): void {
         _memCache.set(k, v);
       }
     }
-  } catch { /* ignore */ }
+  } catch (err) {
+    console.warn('[CoinGecko] Failed to load cache from localStorage:', err instanceof Error ? err.message : err);
+  }
 }
 
 function saveCacheToStorage(): void {
@@ -95,7 +97,9 @@ function saveCacheToStorage(): void {
       obj[k] = v;
     }
     localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
-  } catch { /* ignore — storage quota */ }
+  } catch (err) {
+    console.warn('[CoinGecko] Failed to save cache to localStorage:', err instanceof Error ? err.message : err);
+  }
 }
 
 // Initialise from storage on module load

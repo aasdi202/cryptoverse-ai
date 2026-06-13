@@ -183,7 +183,9 @@ export class EtherscanAPI {
 
       return json.result;
     } catch (err) {
-      console.warn(`[EtherscanAPI:${this.chainName}] ${(err as Error).message}`);
+      const errMsg = err instanceof Error ? err.message : String(err);
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+      console.warn(`[EtherscanAPI:${this.chainName}] ${isTimeout ? 'Request timed out' : errMsg}`, { module: params['module'], action: params['action'] });
       return null;
     }
   }
