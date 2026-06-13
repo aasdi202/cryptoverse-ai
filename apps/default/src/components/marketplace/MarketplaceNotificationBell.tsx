@@ -3,7 +3,8 @@
  * A self-contained notification bell for the marketplace.
  * Reads MarketplaceNotification[] from strategyStore and renders a dropdown.
  */
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell, X, CheckCheck, CheckCircle, XCircle, ShoppingBag,
@@ -72,15 +73,7 @@ export function MarketplaceNotificationBell() {
   const notifications = user ? getNotifications(user.id) : [];
   const unread = notifications.filter(n => !n.read);
 
-  // Close on outside click
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
+  useClickOutside(panelRef, () => setOpen(false), open);
 
   const markAllRead = () => {
     unread.forEach(n => markNotificationRead(n.id));

@@ -6,6 +6,7 @@ import {
   ChevronDown, Sparkles, Flame,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { useAuthStore } from '@/lib/authStore';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -147,13 +148,7 @@ function EmojiPicker({
   onClose,
 }: { onPick: (e: string) => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    }
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [onClose]);
+  useClickOutside(ref, onClose);
 
   return (
     <div

@@ -3,6 +3,14 @@
  */
 
 import type { RiskLevel, StrategyType } from '../../lib/strategyTypes';
+import {
+  fmtPct as sharedFmtPct,
+  fmtNum as sharedFmtNum,
+  fmtCP as sharedFmtCP,
+  timeAgo as sharedTimeAgo,
+  starsArray as sharedStarsArray,
+} from '../../lib/formatters';
+import { CV as sharedCV } from '../../lib/designTokens';
 
 // ── Level helpers ─────────────────────────────────────────────────────────────
 
@@ -14,35 +22,12 @@ export function getLevelFromXP(xp: number): number {
   return 5;
 }
 
-// ── Formatting ────────────────────────────────────────────────────────────────
+// ── Formatting (delegated to shared lib/formatters) ─────────────────────────────────────────
 
-export function fmtCP(n: number): string {
-  if (n === 0) return 'FREE';
-  return `${n.toLocaleString()} CP`;
-}
-
-export function fmtPct(n: number, sign = true): string {
-  const s = sign && n > 0 ? '+' : '';
-  return `${s}${n.toFixed(1)}%`;
-}
-
-export function fmtNum(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000)     return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString();
-}
-
-export function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60_000);
-  if (m < 60)    return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24)    return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  if (d < 30)    return `${d}d ago`;
-  const mo = Math.floor(d / 30);
-  return `${mo}mo ago`;
-}
+export const fmtCP   = sharedFmtCP;
+export const fmtPct  = (n: number, sign = true) => sharedFmtPct(n, { sign, decimals: 1 });
+export const fmtNum  = sharedFmtNum;
+export const timeAgo = sharedTimeAgo;
 
 // ── Risk ──────────────────────────────────────────────────────────────────────
 
@@ -75,27 +60,8 @@ export const CATEGORIES = [
 
 // ── Stars renderer helper ─────────────────────────────────────────────────────
 
-export function starsArray(rating: number): ('full' | 'half' | 'empty')[] {
-  return [1, 2, 3, 4, 5].map(i => {
-    if (rating >= i)          return 'full';
-    if (rating >= i - 0.5)    return 'half';
-    return 'empty';
-  });
-}
+export const starsArray = sharedStarsArray;
 
-// ── Gold design constants ─────────────────────────────────────────────────────
+// ── Gold design constants (from shared designTokens) ───────────────────────────────────
 
-export const CV = {
-  gold:        '#FFD700',
-  goldMuted:   '#B8960C',
-  goldAlpha:   'rgba(255,215,0,0.10)',
-  goldBorder:  'rgba(255,215,0,0.18)',
-  goldGlow:    '0 0 20px rgba(255,215,0,0.15)',
-  navy:        '#0A1929',
-  navyLight:   'rgba(10,25,41,0.80)',
-  surface:     'rgba(255,255,255,0.04)',
-  border:      'rgba(255,255,255,0.06)',
-  gray:        '#9CA3AF',
-  green:       '#34d399',
-  red:         '#ef4444',
-};
+export const CV = sharedCV;

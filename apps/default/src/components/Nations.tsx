@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Globe, Crown, Shield, Flame, Star, Users, Swords, TrendingUp,
   TrendingDown, Check, ChevronRight, Trophy, Zap, BarChart3,
@@ -7,6 +7,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/lib/appStore';
 import { useTradingStore } from '@/lib/tradingStore';
+import { useCountdown } from '@/hooks/useCountdown';
 import { NationsChatRoom } from './NationsChatRoom';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -39,22 +40,7 @@ interface WarStat {
   winner: 'alpha' | 'bull' | 'tie';
 }
 
-// ─── Countdown Hook ─────────────────────────────────────────────────────────────
 const WAR_END_MS = Date.now() + (2 * 86_400 + 14 * 3_600 + 22 * 60) * 1_000;
-
-function useCountdown(endMs: number) {
-  const calc = () => Math.max(0, endMs - Date.now());
-  const [remaining, setRemaining] = useState(calc);
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(calc()), 1_000);
-    return () => clearInterval(id);
-  }, [endMs]);
-  const d = Math.floor(remaining / 86_400_000);
-  const h = Math.floor((remaining % 86_400_000) / 3_600_000);
-  const m = Math.floor((remaining % 3_600_000) / 60_000);
-  const s = Math.floor((remaining % 60_000) / 1_000);
-  return { d, h, m, s, done: remaining === 0 };
-}
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 const NATIONS: Nation[] = [

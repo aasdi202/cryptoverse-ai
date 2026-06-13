@@ -4,6 +4,7 @@ import React, {
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ChevronDown, X, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import { COUNTRIES_SORTED, Country, countryDisplay } from '@/lib/countries';
 
 interface Props {
@@ -102,16 +103,7 @@ export function CountrySelector({
     onChange('');
   };
 
-  // Outside click
-  useEffect(() => {
-    const fn = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        closeDropdown();
-      }
-    };
-    document.addEventListener('mousedown', fn);
-    return () => document.removeEventListener('mousedown', fn);
-  }, []);
+  useClickOutside(containerRef, closeDropdown);
 
   // Keyboard navigation
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {

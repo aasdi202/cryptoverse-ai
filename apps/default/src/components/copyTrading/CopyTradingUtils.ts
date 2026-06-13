@@ -3,30 +3,22 @@
  * Shared constants, formatters, and color tokens for the Copy Trading feature.
  */
 import { TopTrader, CopyRelationship } from '../../lib/copyTradingTypes';
+import {
+  fmtUsd as sharedFmtUsd,
+  fmtPct as sharedFmtPct,
+  fmtCP as sharedFmtCP,
+  timeAgo as sharedTimeAgo,
+  fmtDate as sharedFmtDate,
+  fmtDateTime as sharedFmtDateTime,
+  starsArray,
+} from '../../lib/formatters';
+import { CV } from '../../lib/designTokens';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Design tokens (mirrors CV from MarketplaceUtils but copy-trading themed)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const CTV = {
-  gold:         '#FFD700',
-  goldAlpha:    'rgba(255,215,0,0.10)',
-  goldBorder:   'rgba(255,215,0,0.18)',
-  navy:         '#0A1929',
-  surface:      'rgba(255,255,255,0.04)',
-  surfaceMid:   'rgba(255,255,255,0.07)',
-  border:       'rgba(255,255,255,0.06)',
-  gray:         '#9CA3AF',
-  green:        '#34d399',
-  greenAlpha:   'rgba(52,211,153,0.12)',
-  greenBorder:  'rgba(52,211,153,0.22)',
-  red:          '#ef4444',
-  redAlpha:     'rgba(239,68,68,0.12)',
-  redBorder:    'rgba(239,68,68,0.22)',
-  blue:         '#60a5fa',
-  blueAlpha:    'rgba(96,165,250,0.12)',
-  orange:       '#f97316',
-};
+export const CTV = CV;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Minimum Academy level to start copying
@@ -38,44 +30,12 @@ export const MIN_COPY_LEVEL = 3;
 // Formatters
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function fmtUsd(v: number): string {
-  const abs = Math.abs(v);
-  const sign = v < 0 ? '-' : v > 0 ? '+' : '';
-  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 1_000)     return `${sign}$${(abs / 1_000).toFixed(1)}K`;
-  return `${sign}$${abs.toFixed(2)}`;
-}
-
-export function fmtPct(v: number, forceSign = true): string {
-  const sign = forceSign ? (v > 0 ? '+' : '') : '';
-  return `${sign}${v.toFixed(1)}%`;
-}
-
-export function fmtCP(v: number): string {
-  return `${v.toLocaleString()} CP`;
-}
-
-export function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60_000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d}d ago`;
-  return new Date(iso).toLocaleDateString();
-}
-
-export function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-export function fmtDateTime(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' +
-    d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-}
+export const fmtUsd     = (v: number) => sharedFmtUsd(v, true);
+export const fmtPct     = (v: number, forceSign = true) => sharedFmtPct(v, { sign: forceSign, decimals: 1 });
+export const fmtCP      = sharedFmtCP;
+export const timeAgo    = sharedTimeAgo;
+export const fmtDate    = sharedFmtDate;
+export const fmtDateTime = sharedFmtDateTime;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Trader badge helpers
@@ -99,13 +59,7 @@ export function badgeLabel(t: TopTrader): string {
 // Star array for rating display
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function starsArr(rating: number): Array<'full' | 'half' | 'empty'> {
-  return [1, 2, 3, 4, 5].map(i => {
-    if (rating >= i) return 'full';
-    if (rating >= i - 0.5) return 'half';
-    return 'empty';
-  });
-}
+export const starsArr = starsArray;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Relationship helpers

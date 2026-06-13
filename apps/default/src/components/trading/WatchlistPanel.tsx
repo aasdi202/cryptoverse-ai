@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useWatchlistStore, WatchedCoin } from '@/lib/watchlistStore';
 import { CoinMeta, COINS } from '@/lib/coins';
+import { useClickOutside } from '@/hooks/useClickOutside';
+import { fmtPrice } from '@/lib/formatters';
 import { Sparkline } from './Sparkline';
 import {
   Star, Search, X, ChevronLeft, ChevronRight,
@@ -11,15 +13,6 @@ import {
 } from 'lucide-react';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function fmtPrice(p: number): string {
-  if (p >= 10_000) return p.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  if (p >= 1_000)  return p.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  if (p >= 100)    return p.toFixed(2);
-  if (p >= 1)      return p.toFixed(4);
-  if (p >= 0.01)   return p.toFixed(5);
-  return p.toFixed(8);
-}
 
 function fmtVol(v: number): string {
   if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B';
@@ -368,14 +361,7 @@ export function WatchlistPanel({ activeCoinId, onSelectCoin, getBasePrice }: Pro
   const [showSort, setShowSort]         = useState(false);
   const sortRef = useRef<HTMLDivElement>(null);
 
-  // Close sort dropdown on outside click
-  useEffect(() => {
-    const fn = (e: MouseEvent) => {
-      if (sortRef.current && !sortRef.current.contains(e.target as Node)) setShowSort(false);
-    };
-    document.addEventListener('mousedown', fn);
-    return () => document.removeEventListener('mousedown', fn);
-  }, []);
+  useClickOutside(sortRef, () => setShowSort(false));
 
   const sorted = useMemo(() => sortCoins(coins, sortKey), [coins, sortKey]);
 
