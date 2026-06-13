@@ -63,8 +63,37 @@ function makeReferralCode(name: string) {
 }
 
 // Simple mock user store (localStorage backed)
-const STORAGE_KEY = 'cryptoverse_users';
-const SESSION_KEY = 'cryptoverse_session';
+const STORAGE_KEY  = 'cryptoverse_users';
+const SESSION_KEY  = 'cryptoverse_session';
+const LOCKOUT_KEY  = 'cryptoverse_user_lockout';
+
+// ── Brute-force protection ────────────────────────────────────────────────────
+
+const MAX_LOGIN_ATTEMPTS  = 5;
+const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+
+interface LockoutState { attempts: number; lockedUntil: number }
+
+function getLockout(email: string): LockoutState {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{}') as Record<string, LockoutState>;
+    return all[email] ?? { attempts: 0, lockedUntil: 0 };
+  } catch { return { attempts: 0, lockedUntil: 0 }; }
+}
+function setLockout(email: string, s: LockoutState) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{}') as Record<string, LockoutState>;
+    all[email] = s;
+    localStorage.setItem(LOCKOUT_KEY, JSON.stringify(all));
+  } catch { /* best effort */ }
+}
+function clearLockout(email: string) {
+  try {
+    const all = JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{}') as Record<string, LockoutState>;
+    delete all[email];
+    localStorage.setItem(LOCKOUT_KEY, JSON.stringify(all));
+  } catch { /* best effort */ }
+}
 
 function getUsers(): Record<string, { password: string; profile: UserProfile }> {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
@@ -87,9 +116,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: (email, password) => {
     const users = getUsers();
     const key   = email.toLowerCase().trim();
+
+    // Brute-force lockout
+    const lockout = getLockout(key);
+    if (lockout.lockedUntil && Date.now() < lockout.lockedUntil) {
+      const secsLeft = Math.ceil((lockout.lockedUntil - Date.now()) / 1000);
+      return { success: false, error: `Too many failed attempts. Try again in ${secsLeft}s.` };
+    }
+
     const entry = users[key];
-    if (!entry) return { success: false, error: 'No account found with this email.' };
-    if (entry.password !== password) return { success: false, error: 'Incorrect password.' };
+    if (!entry || entry.password !== password) {
+      // Record failed attempt
+      const attempts = (lockout.attempts || 0) + 1;
+      if (attempts >= MAX_LOGIN_ATTEMPTS) {
+        setLockout(key, { attempts, lockedUntil: Date.now() + LOCKOUT_DURATION_MS });
+        return { success: false, error: `Account locked for 5 minutes after ${MAX_LOGIN_ATTEMPTS} failed attempts.` };
+      }
+      setLockout(key, { attempts, lockedUntil: 0 });
+      return { success: false, error: !entry ? 'No account found with this email.' : 'Incorrect password.' };
+    }
+
+    clearLockout(key);
     saveSession(entry.profile);
     set({ user: entry.profile, isAuthenticated: true });
     recordLogin({ userId: entry.profile.id, method: 'email' });
