@@ -393,6 +393,7 @@ export function BotVerificationPanel({ open, onClose }: Props) {
   const [checks,  setChecks]  = useState<CheckItem[]>(INITIAL_CHECKS);
   const [running, setRunning] = useState(false);
   const [done,    setDone]    = useState(false);
+  const [runError, setRunError] = useState<string | null>(null);
 
   const updateCheck = useCallback((id: string, status: CheckStatus, note?: string) => {
     setChecks(prev => prev.map(c => c.id === id ? { ...c, status, note } : c));
@@ -401,6 +402,7 @@ export function BotVerificationPanel({ open, onClose }: Props) {
   const handleRun = useCallback(async () => {
     setChecks(INITIAL_CHECKS);
     setDone(false);
+    setRunError(null);
     setRunning(true);
 
     try {
@@ -412,7 +414,9 @@ export function BotVerificationPanel({ open, onClose }: Props) {
         updateCheck,
       );
     } catch (e) {
-      console.error('Verification error:', e);
+      const msg = e instanceof Error ? e.message : 'Verification encountered an unexpected error';
+      console.error('[BotVerification] Verification error:', e);
+      setRunError(msg);
     } finally {
       setRunning(false);
       setDone(true);
@@ -490,6 +494,13 @@ export function BotVerificationPanel({ open, onClose }: Props) {
                 />
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Error banner */}
+        {runError && (
+          <div className="px-5 py-3 border-b shrink-0" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(239,68,68,0.1)' }}>
+            <p className="text-xs font-semibold" style={{ color: CV.red }}>⚠ Verification error: {runError}</p>
           </div>
         )}
 

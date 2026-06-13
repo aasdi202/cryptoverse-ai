@@ -99,7 +99,9 @@ registerRoute<Record<string, never>, GetExchangeBalanceResponse>(
     const id    = pathParams?.['id'] ?? '';
 
     // Force a sync to get fresh balances
-    await store.forceSync(id).catch(() => {/* non-fatal */});
+    await store.forceSync(id).catch((err) => {
+      console.warn(`[Exchange] Non-fatal sync error for connection '${id}':`, err instanceof Error ? err.message : err);
+    });
 
     const portfolio = store.getPortfolio(id);
     if (!portfolio) throw ApiErrors.notFound(`Connection '${id}' not found or no portfolio data.`);

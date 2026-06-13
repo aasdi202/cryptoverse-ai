@@ -10,6 +10,7 @@ interface I18nState {
   lang: LangCode;
   isTranslating: boolean;
   translationProgress: number; // 0–100
+  translationError: string | null;
   setLang: (lang: LangCode) => void;
   t: (key: TKey) => string;
   preloadTranslations: (lang: LangCode) => Promise<void>;
@@ -29,6 +30,7 @@ export const useI18nStore = create<I18nState>((set, get) => ({
   lang: initialLang,
   isTranslating: false,
   translationProgress: 0,
+  translationError: null,
 
   setLang: async (lang) => {
     applyLang(lang);
@@ -67,7 +69,7 @@ export const useI18nStore = create<I18nState>((set, get) => ({
     const { isTranslating } = get();
     if (isTranslating) return;
 
-    set({ isTranslating: true, translationProgress: 0 });
+    set({ isTranslating: true, translationProgress: 0, translationError: null });
 
     const entries = Object.entries(EN_STRINGS).map(([key, en]) => ({ key, en }));
     // Filter out already-cached entries
@@ -83,7 +85,9 @@ export const useI18nStore = create<I18nState>((set, get) => ({
         set({ translationProgress: Math.round((done / total) * 100) });
       });
     } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Translation preload failed';
       console.warn('[i18nStore] Preload failed:', err);
+      set({ translationError: msg });
     } finally {
       set({ isTranslating: false, translationProgress: 100 });
     }

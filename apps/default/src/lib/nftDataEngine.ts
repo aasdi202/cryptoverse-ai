@@ -243,8 +243,8 @@ export class NFTDataEngine {
             fetchedAt:     new Date().toISOString(),
           });
         }
-      } catch {
-        // continue with next collection
+      } catch (err) {
+        console.warn('[NFTDataEngine] enrichCollections failed for', col.slug, err instanceof Error ? err.message : err);
       }
     }
 

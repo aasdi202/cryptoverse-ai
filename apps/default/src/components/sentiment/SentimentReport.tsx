@@ -163,7 +163,9 @@ function FGSnapshot() {
     fetch('https://api.alternative.me/fng/?limit=1&format=json')
       .then(r => r.json())
       .then(d => { if (d?.data?.[0]) setLive({ value: d.data[0].value, classification: d.data[0].value_classification }); })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[SentimentReport] Fear & Greed fetch failed:', err instanceof Error ? err.message : err);
+      });
   }, []);
 
   return (
