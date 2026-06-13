@@ -155,6 +155,17 @@ export const exchangeEnv = {
   get hasAnyKey()   { return this.hasBinance || this.hasCoinbase; },
 } as const;
 
+// ─── SECURITY: warn at startup if exchange secrets are browser-exposed ────────
+
+if (isConfigured('BINANCE_API_SECRET') || isConfigured('COINBASE_API_SECRET')) {
+  console.warn(
+    '[CryptoVerse AI] SECURITY WARNING: Exchange API secrets (BINANCE/COINBASE) ' +
+    'are bundled into the browser via VITE_ env vars. In production, proxy these ' +
+    'through a server-side endpoint (e.g. Supabase Edge Function, Cloudflare Worker) ' +
+    'and remove the VITE_ prefix so they stay server-side only.',
+  );
+}
+
 // ─── UNIFIED ENV OBJECT ───────────────────────────────────────────────────────
 
 /** All environment config in one place. */

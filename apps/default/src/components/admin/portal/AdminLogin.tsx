@@ -7,8 +7,8 @@ import { CryptoVerseLogo } from '@/components/CryptoVerseLogo';
 
 export function AdminLogin() {
   const { login, verify2fa, twoFaPending } = useAdminAuthStore();
-  const [email, setEmail]       = useState('superadmin@cryptoverse.ai');
-  const [password, setPassword] = useState('SuperAdmin@2026!');
+  const [email, setEmail]       = useState('');
+  const [password, setPassword] = useState('');
   const [code, setCode]         = useState('');
   const [showPw, setShowPw]     = useState(false);
   const [loading, setLoading]   = useState(false);
@@ -124,7 +124,7 @@ export function AdminLogin() {
 
                 {/* Demo hint */}
                 <div className="bg-white/3 border border-white/5 rounded-xl p-3 text-center">
-                  <p className="text-[10px] text-white/30">Demo credentials pre-filled · 2FA code: <span className="text-white/50 font-mono font-bold">123456</span></p>
+                  <p className="text-[10px] text-white/30">Enter your admin credentials to continue</p>
                 </div>
               </motion.form>
             ) : (

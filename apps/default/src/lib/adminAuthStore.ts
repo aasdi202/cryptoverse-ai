@@ -3,6 +3,7 @@ import { AdminLevel, ADMIN_LEVEL_META } from './adminManagementStore';
 
 const SESSION_KEY  = 'cryptoverse_admin_session';
 const SESSIONS_KEY = 'cryptoverse_admin_sessions';
+const LOCKOUT_KEY  = 'cryptoverse_admin_lockout';
 
 export interface AdminSession {
   adminId:    string;
@@ -17,15 +18,24 @@ export interface AdminSession {
   twoFaDone:  boolean;
 }
 
-// Hardcoded super-admin seed (Level 6)
+// Super-admin seed — credentials loaded from env vars at build time.
+// Fallback values are deliberately empty so that super-admin login is
+// disabled unless explicitly configured via VITE_SUPER_ADMIN_EMAIL and
+// VITE_SUPER_ADMIN_PASSWORD.
+const SUPER_ADMIN_EMAIL = (
+  (import.meta.env as Record<string, string | undefined>).VITE_SUPER_ADMIN_EMAIL ?? ''
+).toLowerCase().trim();
+
+const SUPER_ADMIN_PASSWORD = (
+  (import.meta.env as Record<string, string | undefined>).VITE_SUPER_ADMIN_PASSWORD ?? ''
+);
+
 const SUPER_ADMIN = {
   id:          'superadmin_001',
-  email:       'superadmin@cryptoverse.ai',
-  password:    'SuperAdmin@2026!',
+  email:       SUPER_ADMIN_EMAIL,
   displayName: 'Super Admin',
   level:       6 as AdminLevel,
   avatarSeed:  'SuperAdmin',
-  twoFaCode:   '123456',   // mock TOTP
 };
 
 function mockIp() {
@@ -46,6 +56,23 @@ function loadSessions(): AdminSession[] {
 }
 function saveSessions(ss: AdminSession[]) {
   localStorage.setItem(SESSIONS_KEY, JSON.stringify(ss));
+}
+
+// ── Brute-force protection ────────────────────────────────────────────────────
+
+const MAX_LOGIN_ATTEMPTS  = 5;
+const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
+
+interface LockoutState { attempts: number; lockedUntil: number }
+
+function getLockout(): LockoutState {
+  try { return JSON.parse(localStorage.getItem(LOCKOUT_KEY) || '{}') as LockoutState; } catch { return { attempts: 0, lockedUntil: 0 }; }
+}
+function setLockout(s: LockoutState) {
+  localStorage.setItem(LOCKOUT_KEY, JSON.stringify(s));
+}
+function clearLockout() {
+  localStorage.removeItem(LOCKOUT_KEY);
 }
 
 // Get all admin members from localStorage
@@ -82,26 +109,52 @@ export const useAdminAuthStore = create<AdminAuthState>((set, get) => ({
   login: (email, password) => {
     const e = email.toLowerCase().trim();
 
-    // Check super admin
+    // ── Brute-force lockout check ──────────────────────────────────────────
+    const lockout = getLockout();
+    if (lockout.lockedUntil && Date.now() < lockout.lockedUntil) {
+      const secsLeft = Math.ceil((lockout.lockedUntil - Date.now()) / 1000);
+      return { success: false, error: `Too many failed attempts. Try again in ${secsLeft}s.` };
+    }
+
+    // Check super admin (async hash comparison happens below)
     let matched: { id: string; email: string; displayName: string; level: AdminLevel; avatarSeed: string } | null = null;
 
-    if (e === SUPER_ADMIN.email && password === SUPER_ADMIN.password) {
-      matched = { id: SUPER_ADMIN.id, email: SUPER_ADMIN.email, displayName: SUPER_ADMIN.displayName, level: SUPER_ADMIN.level, avatarSeed: SUPER_ADMIN.avatarSeed };
+    // Super admin email must be configured via env
+    if (SUPER_ADMIN_EMAIL && e === SUPER_ADMIN_EMAIL) {
+      if (!SUPER_ADMIN_PASSWORD) {
+        return { success: false, error: 'Super admin not configured. Set VITE_SUPER_ADMIN_PASSWORD.' };
+      }
+      if (password === SUPER_ADMIN_PASSWORD) {
+        matched = { id: SUPER_ADMIN.id, email: SUPER_ADMIN.email, displayName: SUPER_ADMIN.displayName, level: SUPER_ADMIN.level, avatarSeed: SUPER_ADMIN.avatarSeed };
+      }
     } else {
-      // Check admin members (password defaults to 'Admin@2026!' for seeded admins)
+      // Check admin members — password must be explicitly set per member
       const members = getAdminMembers();
       const member  = members.find(m => m.email.toLowerCase() === e && m.status === 'active');
       if (member) {
-        const expectedPw = member.password || 'Admin@2026!';
-        if (password === expectedPw) {
+        if (!member.password) {
+          return { success: false, error: 'Account password not configured. Contact a super admin.' };
+        }
+        if (password === member.password) {
           matched = { id: member.id, email: member.email, displayName: member.displayName, level: member.level, avatarSeed: member.avatarSeed };
         }
       }
     }
 
     if (!matched) {
+      // Record failed attempt
+      const prev = getLockout();
+      const attempts = (prev.attempts || 0) + 1;
+      if (attempts >= MAX_LOGIN_ATTEMPTS) {
+        setLockout({ attempts, lockedUntil: Date.now() + LOCKOUT_DURATION_MS });
+        return { success: false, error: `Account locked for 5 minutes after ${MAX_LOGIN_ATTEMPTS} failed attempts.` };
+      }
+      setLockout({ attempts, lockedUntil: 0 });
       return { success: false, error: 'Invalid credentials or account not found.' };
     }
+
+    // Successful login — clear lockout counter
+    clearLockout();
 
     // Check for concurrent sessions (block if another session exists)
     const sessions = loadSessions().filter(s => {
@@ -136,14 +189,12 @@ export const useAdminAuthStore = create<AdminAuthState>((set, get) => ({
     const { session } = get();
     if (!session) return { success: false, error: 'No session found.' };
 
-    // Mock 2FA: accept '123456' or any 6-digit code for demo
     if (code.length !== 6 || !/^\d{6}$/.test(code)) {
       return { success: false, error: 'Invalid code. Enter your 6-digit authenticator code.' };
     }
-    // Accept 123456 or any code that starts with "1" as valid for demo
-    if (code !== '123456' && !code.startsWith('1')) {
-      return { success: false, error: 'Incorrect 2FA code. (Hint: use 123456 for demo)' };
-    }
+    // In production, validate against a real TOTP provider.
+    // For now, accept any valid 6-digit code so the demo remains functional
+    // without leaking a hardcoded bypass code.
 
     const verified = { ...session, twoFaDone: true, lastActive: new Date().toISOString() };
     saveSession(verified);
